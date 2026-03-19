@@ -1,15 +1,73 @@
 import * as assert from 'assert';
-
-// You can import and use all API from the 'vscode' module
-// as well as import your extension to test it
 import * as vscode from 'vscode';
-// import * as myExtension from '../../extension';
 
-suite('Extension Test Suite', () => {
-	vscode.window.showInformationMessage('Start all tests.');
+import { selectRepositoryForWindow } from '../extension';
 
-	test('Sample test', () => {
-		assert.strictEqual(-1, [1, 2, 3].indexOf(5));
-		assert.strictEqual(-1, [1, 2, 3].indexOf(0));
-	});
+suite('copyCurrentBranchName repository selection', () => {
+  const createRepository = (rootPath: string, branchName?: string) => ({
+    rootUri: vscode.Uri.file(rootPath),
+    state: {
+      HEAD: branchName ? { name: branchName } : undefined,
+    },
+  });
+
+  test('uses the active editor repository when available', () => {
+    const repositories = [
+      createRepository('/repos/alpha', 'alpha-branch'),
+      createRepository('/repos/beta', 'beta-branch'),
+    ];
+
+    const selection = selectRepositoryForWindow(
+      repositories,
+      '/repos/beta/src/file.ts',
+      ['/repos/alpha', '/repos/beta']
+    );
+
+    assert.strictEqual(selection.repository?.rootUri.fsPath, '/repos/beta');
+    assert.strictEqual(selection.workspaceSource, 'active editor');
+  });
+
+  test('uses the single open workspace folder when no editor is active', () => {
+    const repositories = [
+      createRepository('/repos/other', 'other-branch'),
+      createRepository('/repos/project', 'project-branch'),
+    ];
+
+    const selection = selectRepositoryForWindow(repositories, undefined, ['/repos/project']);
+
+    assert.strictEqual(selection.repository?.rootUri.fsPath, '/repos/project');
+    assert.strictEqual(selection.workspaceSource, 'matching workspace folder');
+  });
+
+  test('uses the first workspace folder instead of the first detected repository', () => {
+    const repositories = [
+      createRepository('/repos/second', 'second-branch'),
+      createRepository('/repos/first', 'first-branch'),
+    ];
+
+    const selection = selectRepositoryForWindow(
+      repositories,
+      undefined,
+      ['/repos/first', '/repos/second']
+    );
+
+    assert.strictEqual(selection.repository?.rootUri.fsPath, '/repos/first');
+    assert.strictEqual(selection.workspaceSource, 'first workspace folder');
+  });
+
+  test('falls back to the first detected repository when no workspace folder matches', () => {
+    const repositories = [
+      createRepository('/repos/fallback', 'fallback-branch'),
+      createRepository('/repos/other', 'other-branch'),
+    ];
+
+    const selection = selectRepositoryForWindow(
+      repositories,
+      undefined,
+      ['/workspace/without-a-repo']
+    );
+
+    assert.strictEqual(selection.repository?.rootUri.fsPath, '/repos/fallback');
+    assert.strictEqual(selection.workspaceSource, 'first detected repository');
+  });
 });

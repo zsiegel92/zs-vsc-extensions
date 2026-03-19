@@ -27,6 +27,17 @@ interface GitExtensionExports {
   getAPI(version: 1): GitApi;
 }
 
+type WorkspaceSelectionSource =
+  | 'active editor'
+  | 'matching workspace folder'
+  | 'first workspace folder'
+  | 'first detected repository';
+
+interface RepositorySelectionResult {
+  repository?: GitRepository;
+  workspaceSource: WorkspaceSelectionSource;
+}
+
 function parseGitignore(workspaceRoot: string): string[] {
   const gitignorePath = path.join(workspaceRoot, '.gitignore');
   if (!fs.existsSync(gitignorePath)) {
@@ -93,35 +104,99 @@ type RepositoryContext =
       root: string;
       branchName?: string;
       repositorySource: 'git extension API';
-      workspaceSource: 'active editor' | 'first detected repository';
+      workspaceSource: WorkspaceSelectionSource;
     }
   | {
       root: string;
       branchName?: string;
       repositorySource: 'workspace';
-      workspaceSource: 'active editor' | 'first workspace folder';
+      workspaceSource: Exclude<WorkspaceSelectionSource, 'first detected repository'>;
     };
+
+function isPathEqualOrNested(candidatePath: string, targetPath: string): boolean {
+  return candidatePath === targetPath || candidatePath.startsWith(`${targetPath}${path.sep}`);
+}
+
+function getRepositoryForPath(filePath: string, repositories: GitRepository[]): GitRepository | undefined {
+  return repositories.find(repo => isPathEqualOrNested(filePath, repo.rootUri.fsPath));
+}
+
+function getBestRepositoryForWorkspaceFolder(
+  workspaceFolderPath: string,
+  repositories: GitRepository[]
+): GitRepository | undefined {
+  const matchingRepositories = repositories.filter(repo => {
+    const repoRoot = repo.rootUri.fsPath;
+    return (
+      isPathEqualOrNested(workspaceFolderPath, repoRoot) ||
+      isPathEqualOrNested(repoRoot, workspaceFolderPath)
+    );
+  });
+
+  if (!matchingRepositories.length) {
+    return undefined;
+  }
+
+  return matchingRepositories.sort(
+    (left, right) => right.rootUri.fsPath.length - left.rootUri.fsPath.length
+  )[0];
+}
+
+export function selectRepositoryForWindow(
+  repositories: GitRepository[],
+  activeFilePath: string | undefined,
+  workspaceFolderPaths: string[]
+): RepositorySelectionResult {
+  if (activeFilePath) {
+    const repository = getRepositoryForPath(activeFilePath, repositories);
+    if (repository) {
+      return {
+        repository,
+        workspaceSource: 'active editor',
+      };
+    }
+  }
+
+  if (workspaceFolderPaths.length) {
+    const primaryWorkspaceFolder = workspaceFolderPaths[0];
+    const repository = getBestRepositoryForWorkspaceFolder(primaryWorkspaceFolder, repositories);
+    if (repository) {
+      return {
+        repository,
+        workspaceSource:
+          workspaceFolderPaths.length === 1
+            ? 'matching workspace folder'
+            : 'first workspace folder',
+      };
+    }
+  }
+
+  return {
+    repository: repositories[0],
+    workspaceSource: 'first detected repository',
+  };
+}
 
 async function getRepositoryContextWithSource(): Promise<RepositoryContext | undefined> {
   const activeFilePath = vscode.window.activeTextEditor?.document.uri.fsPath;
+  const workspaceFolderPaths =
+    vscode.workspace.workspaceFolders?.map(folder => folder.uri.fsPath) ?? [];
   const gitApi = await getGitApi();
 
   if (gitApi?.repositories.length) {
-    const repository =
-      activeFilePath
-        ? gitApi.repositories.find(repo => {
-            const repoRoot = repo.rootUri.fsPath;
-            return activeFilePath === repoRoot || activeFilePath.startsWith(`${repoRoot}${path.sep}`);
-          })
-        : undefined;
+    const selectedRepository = selectRepositoryForWindow(
+      gitApi.repositories,
+      activeFilePath,
+      workspaceFolderPaths
+    );
+    const repository = selectedRepository.repository;
 
-    const selectedRepository = repository ?? gitApi.repositories[0];
-    if (selectedRepository) {
+    if (repository) {
       return {
-        root: selectedRepository.rootUri.fsPath,
-        branchName: selectedRepository.state.HEAD?.name,
+        root: repository.rootUri.fsPath,
+        branchName: repository.state.HEAD?.name,
         repositorySource: 'git extension API',
-        workspaceSource: repository ? 'active editor' : 'first detected repository',
+        workspaceSource: selectedRepository.workspaceSource,
       };
     }
   }
