@@ -1,7 +1,7 @@
 import * as assert from 'assert';
 import * as vscode from 'vscode';
 
-import { selectRepositoryForWindow } from '../extension';
+import { normalizeBranchName, selectRepositoryForWindow } from '../extension';
 
 suite('copyCurrentBranchName repository selection', () => {
   const createRepository = (rootPath: string, branchName?: string) => ({
@@ -69,5 +69,19 @@ suite('copyCurrentBranchName repository selection', () => {
 
     assert.strictEqual(selection.repository?.rootUri.fsPath, '/repos/fallback');
     assert.strictEqual(selection.workspaceSource, 'first detected repository');
+  });
+});
+
+suite('branch name normalization', () => {
+  test('keeps a valid branch name', () => {
+    assert.strictEqual(normalizeBranchName('feature/test-branch'), 'feature/test-branch');
+  });
+
+  test('treats HEAD as not being on a branch', () => {
+    assert.strictEqual(normalizeBranchName('HEAD'), undefined);
+  });
+
+  test('treats blank branch names as missing', () => {
+    assert.strictEqual(normalizeBranchName('   '), undefined);
   });
 });

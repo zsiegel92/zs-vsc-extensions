@@ -113,6 +113,15 @@ type RepositoryContext =
       workspaceSource: Exclude<WorkspaceSelectionSource, 'first detected repository'>;
     };
 
+export function normalizeBranchName(branchName: string | undefined): string | undefined {
+  const normalized = branchName?.trim();
+  if (!normalized || normalized === 'HEAD') {
+    return undefined;
+  }
+
+  return normalized;
+}
+
 function isPathEqualOrNested(candidatePath: string, targetPath: string): boolean {
   return candidatePath === targetPath || candidatePath.startsWith(`${targetPath}${path.sep}`);
 }
@@ -194,7 +203,7 @@ async function getRepositoryContextWithSource(): Promise<RepositoryContext | und
     if (repository) {
       return {
         root: repository.rootUri.fsPath,
-        branchName: repository.state.HEAD?.name,
+        branchName: normalizeBranchName(repository.state.HEAD?.name),
         repositorySource: 'git extension API',
         workspaceSource: selectedRepository.workspaceSource,
       };
@@ -488,17 +497,21 @@ export function activate(context: vscode.ExtensionContext) {
           repositoryContext.branchName ??
           await new Promise<string>((resolve, reject) => {
             exec(
-              'git rev-parse --abbrev-ref HEAD',
+              'git symbolic-ref --quiet --short HEAD',
               { cwd: repositoryContext.root },
               (error, stdout) => {
                 if (error) {
-                  reject(new Error('Failed to determine the current Git branch.'));
+                  reject(
+                    new Error(
+                      'The current Git checkout is detached. Switch to a branch to copy its name.'
+                    )
+                  );
                   return;
                 }
 
-                const name = stdout.trim();
+                const name = normalizeBranchName(stdout);
                 if (!name) {
-                  reject(new Error('Git returned an empty branch name.'));
+                  reject(new Error('Failed to determine the current Git branch.'));
                   return;
                 }
 
