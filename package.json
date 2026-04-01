@@ -44,8 +44,8 @@
     "pretest": "pnpm run compile && pnpm run lint",
     "lint": "eslint src",
     "test": "vscode-test",
-    "install": "code --install-extension zs-vsc-exts-0.0.1.vsix",
-    "build-and-install": "pnpm run package && pnpm run install"
+    "install-to-vs-code": "code --install-extension zs-vsc-exts-0.0.1.vsix",
+    "build-and-install": "pnpm run package && pnpm run install-to-vs-code"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
