@@ -1,61 +1,68 @@
 {
-  "name": "zs-vsc-exts",
-  "displayName": "ZS VS Code Extensions",
-  "description": "Move files to gitignored folders",
-  "publisher": "zsiegel",
-  "repository": "https://github.com/zsiegel92/zs-vsc-extensions.git",
-  "version": "0.0.1",
-  "engines": {
-    "vscode": "^1.99.0"
-  },
-  "categories": [
-    "Other"
-  ],
-  "main": "./out/extension.js",
-  "contributes": {
-    "commands": [
-      {
-        "command": "extension.moveToGitignored",
-        "title": "Move to Gitignored Folder"
-      },
-      {
-        "command": "extension.diffWithGraphiteParent",
-        "title": "Diff with Graphite Parent Branch"
-      },
-      {
-        "command": "extension.copyCurrentBranchName",
-        "title": "Copy Current Branch Name to Clipboard"
-      }
-    ],
-    "keybindings": [
-      {
-        "command": "extension.copyCurrentBranchName",
-        "key": "cmd+k cmd+shift+c",
-        "mac": "cmd+k cmd+shift+c"
-      }
-    ]
-  },
-  "scripts": {
-    "vscode:prepublish": "pnpm run compile",
-    "compile": "tsc -p ./",
-    "watch": "tsc -watch -p ./",
-    "package": "vsce package",
-    "publish": "vsce publish",
-    "pretest": "pnpm run compile && pnpm run lint",
-    "lint": "eslint src",
-    "test": "vscode-test",
-    "install-to-vs-code": "code --install-extension zs-vsc-exts-0.0.1.vsix",
-    "build-and-install": "pnpm run package && pnpm run install-to-vs-code"
-  },
-  "devDependencies": {
-    "@types/mocha": "^10.0.10",
-    "@types/node": "22.x",
-    "@types/vscode": "1.99.1",
-    "@vscode/test-cli": "^0.0.12",
-    "@vscode/test-electron": "^2.5.2",
-    "@vscode/vsce": "^3.7.1",
-    "eslint": "^9.39.1",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.48.1"
-  }
+	"name": "zs-vsc-exts",
+	"displayName": "ZS VS Code Extensions",
+	"description": "Move files to gitignored folders",
+	"publisher": "zsiegel",
+	"repository": "https://github.com/zsiegel92/zs-vsc-extensions.git",
+	"version": "0.0.1",
+	"engines": {
+		"vscode": "^1.99.0"
+	},
+	"categories": [
+		"Other"
+	],
+	"main": "./out/extension.js",
+	"contributes": {
+		"commands": [
+			{
+				"command": "extension.moveToGitignored",
+				"title": "Move to Gitignored Folder"
+			},
+			{
+				"command": "extension.diffWithGraphiteParent",
+				"title": "Diff with Graphite Parent Branch"
+			},
+			{
+				"command": "extension.copyCurrentBranchName",
+				"title": "Copy Current Branch Name to Clipboard"
+			},
+			{
+				"command": "extension.stripTrailingWhitespace",
+				"title": "Strip Trailing Whitespace"
+			}
+		],
+		"keybindings": [
+			{
+				"command": "extension.copyCurrentBranchName",
+				"key": "cmd+k cmd+shift+c",
+				"mac": "cmd+k cmd+shift+c"
+			}
+		]
+	},
+	"scripts": {
+		"vscode:prepublish": "pnpm run compile",
+		"compile": "tsc -p ./",
+		"watch": "tsc -watch -p ./",
+		"package": "vsce package",
+		"publish": "vsce publish",
+		"pretest": "pnpm run compile && pnpm run lint",
+		"lint": "biome check .",
+		"lint:eslint": "eslint src",
+		"format": "biome check --write .",
+		"test": "vscode-test",
+		"install-to-vs-code": "code --install-extension zs-vsc-exts-0.0.1.vsix",
+		"build-and-install": "pnpm run package && pnpm run install-to-vs-code"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.4.12",
+		"@types/mocha": "^10.0.10",
+		"@types/node": "22.x",
+		"@types/vscode": "1.99.1",
+		"@vscode/test-cli": "^0.0.12",
+		"@vscode/test-electron": "^2.5.2",
+		"@vscode/vsce": "^3.7.1",
+		"eslint": "^9.39.1",
+		"typescript": "^5.9.3",
+		"typescript-eslint": "^8.48.1"
+	}
 }
