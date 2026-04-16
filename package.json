@@ -25,6 +25,10 @@
 			{
 				"command": "extension.copyCurrentBranchName",
 				"title": "Copy Current Branch Name to Clipboard"
+			},
+			{
+				"command": "extension.stripTrailingWhitespace",
+				"title": "Strip Trailing Whitespace"
 			}
 		],
 		"keybindings": [
