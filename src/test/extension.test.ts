@@ -1,7 +1,10 @@
 import * as assert from "node:assert";
 import * as vscode from "vscode";
 
-import { normalizeBranchName, selectRepositoryForWindow } from "../extension";
+import {
+	normalizeBranchName,
+	selectRepositoryForWindow,
+} from "../git-repository";
 
 suite("copyCurrentBranchName repository selection", () => {
 	const createRepository = (rootPath: string, branchName?: string) => ({
