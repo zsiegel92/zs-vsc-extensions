@@ -4,6 +4,7 @@ import { registerCopyCurrentBranchNameCommand } from "./copy-current-branch-name
 import { registerDiffWithGraphiteParentCommand } from "./diff-with-graphite-parent";
 import { registerMoveToGitignoredCommand } from "./move-to-gitignored";
 import { registerStripTrailingWhitespaceCommand } from "./strip-trailing-whitespace";
+import { registerToggleInlayHintsCommand } from "./toggle-inlay-hints";
 
 export function activate(context: vscode.ExtensionContext) {
 	console.log('Extension "zs-vsc-exts" is now active');
@@ -13,6 +14,7 @@ export function activate(context: vscode.ExtensionContext) {
 		registerDiffWithGraphiteParentCommand(),
 		registerCopyCurrentBranchNameCommand(),
 		registerStripTrailingWhitespaceCommand(),
+		registerToggleInlayHintsCommand(),
 	);
 }
 

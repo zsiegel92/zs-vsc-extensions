@@ -5,6 +5,7 @@ import {
 	normalizeBranchName,
 	selectRepositoryForWindow,
 } from "../git-repository";
+import { getNextInlayHintsPressedMode } from "../toggle-inlay-hints";
 
 suite("copyCurrentBranchName repository selection", () => {
 	const createRepository = (rootPath: string, branchName?: string) => ({
@@ -88,5 +89,25 @@ suite("branch name normalization", () => {
 
 	test("treats blank branch names as missing", () => {
 		assert.strictEqual(normalizeBranchName("   "), undefined);
+	});
+});
+
+suite("inlay hints pressed mode toggle", () => {
+	test("switches from off-unless-pressed to on-unless-pressed", () => {
+		assert.strictEqual(
+			getNextInlayHintsPressedMode("offUnlessPressed"),
+			"onUnlessPressed",
+		);
+	});
+
+	test("switches from on-unless-pressed to off-unless-pressed", () => {
+		assert.strictEqual(
+			getNextInlayHintsPressedMode("onUnlessPressed"),
+			"offUnlessPressed",
+		);
+	});
+
+	test("enters the toggle pair from other values", () => {
+		assert.strictEqual(getNextInlayHintsPressedMode("on"), "offUnlessPressed");
 	});
 });

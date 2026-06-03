@@ -29,6 +29,10 @@
 			{
 				"command": "extension.stripTrailingWhitespace",
 				"title": "Strip Trailing Whitespace"
+			},
+			{
+				"command": "extension.toggleInlayHintsPressedMode",
+				"title": "Toggle Inlay Hints Pressed Mode"
 			}
 		],
 		"keybindings": [
@@ -36,6 +40,10 @@
 				"command": "extension.copyCurrentBranchName",
 				"key": "cmd+k cmd+shift+c",
 				"mac": "cmd+k cmd+shift+c"
+			},
+			{
+				"command": "extension.toggleInlayHintsPressedMode",
+				"key": "ctrl+h"
 			}
 		]
 	},

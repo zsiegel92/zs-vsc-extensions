@@ -37,6 +37,12 @@ Copy the current Git branch name for the active workspace to the system clipboar
 2. Run `Copy Current Branch Name to Clipboard` from the Command Palette
 3. The current branch name is copied to your clipboard
 
+### Toggle Inlay Hints Pressed Mode
+
+Toggle the user-level `editor.inlayHints.enabled` setting between `"offUnlessPressed"` and `"onUnlessPressed"`.
+
+**Default shortcut:** `Ctrl+H`
+
 ## Keyboard Shortcuts
 
 These commands can be bound to keyboard shortcuts. Open your keybindings.json (`Cmd+K Cmd+S` → click the file icon in the top right) and add:
@@ -55,6 +61,10 @@ These commands can be bound to keyboard shortcuts. Open your keybindings.json (`
 {
   "key": "cmd+k cmd+shift+c",
   "command": "extension.copyCurrentBranchName"
+},
+{
+  "key": "ctrl+h",
+  "command": "extension.toggleInlayHintsPressedMode"
 }
 ```
 
