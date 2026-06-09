@@ -23,6 +23,14 @@
 				"title": "Diff with Graphite Parent Branch"
 			},
 			{
+				"command": "extension.diffWithMain",
+				"title": "Diff with Main"
+			},
+			{
+				"command": "extension.diffWithStaging",
+				"title": "Diff with Staging"
+			},
+			{
 				"command": "extension.copyCurrentBranchName",
 				"title": "Copy Current Branch Name to Clipboard"
 			},

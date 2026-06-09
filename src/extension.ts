@@ -1,6 +1,10 @@
 import type * as vscode from "vscode";
 
 import { registerCopyCurrentBranchNameCommand } from "./copy-current-branch-name";
+import {
+	registerDiffWithMainCommand,
+	registerDiffWithStagingCommand,
+} from "./diff-with-branch";
 import { registerDiffWithGraphiteParentCommand } from "./diff-with-graphite-parent";
 import { registerMoveToGitignoredCommand } from "./move-to-gitignored";
 import { registerStripTrailingWhitespaceCommand } from "./strip-trailing-whitespace";
@@ -12,6 +16,8 @@ export function activate(context: vscode.ExtensionContext) {
 	context.subscriptions.push(
 		registerMoveToGitignoredCommand(),
 		registerDiffWithGraphiteParentCommand(),
+		registerDiffWithMainCommand(),
+		registerDiffWithStagingCommand(),
 		registerCopyCurrentBranchNameCommand(),
 		registerStripTrailingWhitespaceCommand(),
 		registerToggleInlayHintsCommand(),
