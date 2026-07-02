@@ -18,14 +18,11 @@ export function registerCopyCurrentBranchNameCommand(): vscode.Disposable {
 			}
 
 			try {
-				const usedBranchSource = repositoryContext.branchName
-					? "git extension API"
-					: "git CLI";
-				const branchName = await getCurrentBranchName(repositoryContext);
+				const branch = await getCurrentBranchName(repositoryContext);
 
-				await vscode.env.clipboard.writeText(branchName);
+				await vscode.env.clipboard.writeText(branch.name);
 				vscode.window.showInformationMessage(
-					`Copied branch name: ${branchName} | repo source: ${repositoryContext.repositorySource} | selection source: ${repositoryContext.workspaceSource} | branch source: ${usedBranchSource}`,
+					`Copied branch name: ${branch.name} | repo source: ${repositoryContext.repositorySource} | selection source: ${repositoryContext.workspaceSource} | branch source: ${branch.source}`,
 				);
 			} catch (err) {
 				vscode.window.showErrorMessage(

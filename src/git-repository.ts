@@ -1,4 +1,4 @@
-import { exec } from "node:child_process";
+import { type ExecException, exec } from "node:child_process";
 import * as path from "node:path";
 import * as vscode from "vscode";
 
@@ -47,6 +47,26 @@ export type RepositoryContext =
 				WorkspaceSelectionSource,
 				"first detected repository"
 			>;
+	  };
+
+export type BranchNameSource = "git CLI" | "git extension API";
+
+export interface CurrentBranchName {
+	name: string;
+	source: BranchNameSource;
+}
+
+export type GitCliBranchLookupResult =
+	| {
+			status: "found";
+			branchName: string;
+	  }
+	| {
+			status: "detached";
+	  }
+	| {
+			status: "failed";
+			error: Error;
 	  };
 
 async function getGitApi(): Promise<GitApi | undefined> {
@@ -194,35 +214,72 @@ export async function getRepositoryContextWithSource(): Promise<
 	};
 }
 
-export async function getCurrentBranchName(
-	repositoryContext: RepositoryContext,
-): Promise<string> {
-	if (repositoryContext.branchName) {
-		return repositoryContext.branchName;
-	}
+function isDetachedHeadError(error: ExecException): boolean {
+	return error.code === 1;
+}
 
-	return new Promise<string>((resolve, reject) => {
+function createDetachedHeadError(): Error {
+	return new Error(
+		"The current Git checkout is detached. Switch to a branch to copy its name.",
+	);
+}
+
+function createBranchLookupError(): Error {
+	return new Error("Failed to determine the current Git branch.");
+}
+
+function getCurrentBranchNameFromGitCli(
+	repositoryRoot: string,
+): Promise<GitCliBranchLookupResult> {
+	return new Promise<GitCliBranchLookupResult>((resolve) => {
 		exec(
 			"git symbolic-ref --quiet --short HEAD",
-			{ cwd: repositoryContext.root },
+			{ cwd: repositoryRoot },
 			(error, stdout) => {
 				if (error) {
-					reject(
-						new Error(
-							"The current Git checkout is detached. Switch to a branch to copy its name.",
-						),
+					resolve(
+						isDetachedHeadError(error)
+							? { status: "detached" }
+							: { status: "failed", error: createBranchLookupError() },
 					);
 					return;
 				}
 
 				const name = normalizeBranchName(stdout);
 				if (!name) {
-					reject(new Error("Failed to determine the current Git branch."));
+					resolve({ status: "failed", error: createBranchLookupError() });
 					return;
 				}
 
-				resolve(name);
+				resolve({ status: "found", branchName: name });
 			},
 		);
 	});
+}
+
+export async function getCurrentBranchName(
+	repositoryContext: RepositoryContext,
+	getBranchNameFromGitCli = getCurrentBranchNameFromGitCli,
+): Promise<CurrentBranchName> {
+	const cliBranchName = await getBranchNameFromGitCli(repositoryContext.root);
+
+	if (cliBranchName.status === "found") {
+		return {
+			name: cliBranchName.branchName,
+			source: "git CLI",
+		};
+	}
+
+	if (cliBranchName.status === "detached") {
+		throw createDetachedHeadError();
+	}
+
+	if (repositoryContext.branchName) {
+		return {
+			name: repositoryContext.branchName,
+			source: "git extension API",
+		};
+	}
+
+	throw cliBranchName.error;
 }

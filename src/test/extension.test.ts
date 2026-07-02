@@ -2,7 +2,10 @@ import * as assert from "node:assert";
 import * as vscode from "vscode";
 
 import {
+	type GitCliBranchLookupResult,
+	getCurrentBranchName,
 	normalizeBranchName,
+	type RepositoryContext,
 	selectRepositoryForWindow,
 } from "../git-repository";
 import { getNextInlayHintsPressedMode } from "../toggle-inlay-hints";
@@ -72,6 +75,68 @@ suite("copyCurrentBranchName repository selection", () => {
 
 		assert.strictEqual(selection.repository?.rootUri.fsPath, "/repos/fallback");
 		assert.strictEqual(selection.workspaceSource, "first detected repository");
+	});
+});
+
+suite("current branch name lookup", () => {
+	const createRepositoryContext = (branchName?: string): RepositoryContext => ({
+		root: "/repos/project",
+		branchName,
+		repositorySource: "git extension API",
+		workspaceSource: "matching workspace folder",
+	});
+
+	const createGitCliLookup = (result: GitCliBranchLookupResult) => async () =>
+		result;
+
+	test("uses the git CLI branch before the git extension API branch", async () => {
+		const branch = await getCurrentBranchName(
+			createRepositoryContext("stale-branch"),
+			createGitCliLookup({ status: "found", branchName: "fresh-branch" }),
+		);
+
+		assert.deepStrictEqual(branch, {
+			name: "fresh-branch",
+			source: "git CLI",
+		});
+	});
+
+	test("falls back to the git extension API branch when git CLI lookup fails", async () => {
+		const branch = await getCurrentBranchName(
+			createRepositoryContext("api-branch"),
+			createGitCliLookup({
+				status: "failed",
+				error: new Error("git unavailable"),
+			}),
+		);
+
+		assert.deepStrictEqual(branch, {
+			name: "api-branch",
+			source: "git extension API",
+		});
+	});
+
+	test("does not use a stale git extension API branch when git reports detached HEAD", async () => {
+		await assert.rejects(
+			getCurrentBranchName(
+				createRepositoryContext("stale-branch"),
+				createGitCliLookup({ status: "detached" }),
+			),
+			/detached/,
+		);
+	});
+
+	test("throws the git CLI failure when no branch source is available", async () => {
+		await assert.rejects(
+			getCurrentBranchName(
+				createRepositoryContext(),
+				createGitCliLookup({
+					status: "failed",
+					error: new Error("git unavailable"),
+				}),
+			),
+			/git unavailable/,
+		);
 	});
 });
 
