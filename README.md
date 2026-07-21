@@ -43,6 +43,10 @@ Toggle the user-level `editor.inlayHints.enabled` setting between `"offUnlessPre
 
 **Default shortcut:** `Ctrl+H`
 
+### Remove Empty Lines (from Selection or File)
+
+Remove blank and whitespace-only lines from the selected text. If there is no selection, the command applies to the entire active file.
+
 ## Keyboard Shortcuts
 
 These commands can be bound to keyboard shortcuts. Open your keybindings.json (`Cmd+K Cmd+S` → click the file icon in the top right) and add:

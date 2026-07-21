@@ -8,6 +8,7 @@ import {
 	type RepositoryContext,
 	selectRepositoryForWindow,
 } from "../git-repository";
+import { removeEmptyLines } from "../remove-empty-lines";
 import { getNextInlayHintsPressedMode } from "../toggle-inlay-hints";
 
 suite("copyCurrentBranchName repository selection", () => {
@@ -174,5 +175,25 @@ suite("inlay hints pressed mode toggle", () => {
 
 	test("enters the toggle pair from other values", () => {
 		assert.strictEqual(getNextInlayHintsPressedMode("on"), "offUnlessPressed");
+	});
+});
+
+suite("remove empty lines", () => {
+	test("removes blank and whitespace-only lines", () => {
+		assert.strictEqual(
+			removeEmptyLines("first\n\n \t\nsecond\n"),
+			"first\nsecond\n",
+		);
+	});
+
+	test("preserves non-empty lines", () => {
+		assert.strictEqual(removeEmptyLines("first\nsecond"), "first\nsecond");
+	});
+
+	test("preserves CRLF line endings", () => {
+		assert.strictEqual(
+			removeEmptyLines("first\r\n\r\nsecond\r\n"),
+			"first\r\nsecond\r\n",
+		);
 	});
 });

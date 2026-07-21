@@ -39,6 +39,10 @@
 				"title": "Strip Trailing Whitespace"
 			},
 			{
+				"command": "extension.removeEmptyLines",
+				"title": "Remove Empty Lines (from Selection or File)"
+			},
+			{
 				"command": "extension.toggleInlayHintsPressedMode",
 				"title": "Toggle Inlay Hints Pressed Mode"
 			}
