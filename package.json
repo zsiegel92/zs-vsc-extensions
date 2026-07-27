@@ -43,6 +43,14 @@
 				"title": "Remove Empty Lines (from Selection or File)"
 			},
 			{
+				"command": "extension.stripEmptyLines",
+				"title": "Strip Empty Lines (from Selection or File)"
+			},
+			{
+				"command": "extension.trimEmptyLines",
+				"title": "Trim Empty Lines (from Selection or File)"
+			},
+			{
 				"command": "extension.toggleInlayHintsPressedMode",
 				"title": "Toggle Inlay Hints Pressed Mode"
 			}

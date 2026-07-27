@@ -47,6 +47,8 @@ Toggle the user-level `editor.inlayHints.enabled` setting between `"offUnlessPre
 
 Remove blank and whitespace-only lines from the selected text. If there is no selection, the command applies to the entire active file.
 
+The command is also available in the Command Palette as `Strip Empty Lines (from Selection or File)` and `Trim Empty Lines (from Selection or File)`.
+
 ## Keyboard Shortcuts
 
 These commands can be bound to keyboard shortcuts. Open your keybindings.json (`Cmd+K Cmd+S` → click the file icon in the top right) and add:

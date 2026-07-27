@@ -7,7 +7,7 @@ import {
 } from "./diff-with-branch";
 import { registerDiffWithGraphiteParentCommand } from "./diff-with-graphite-parent";
 import { registerMoveToGitignoredCommand } from "./move-to-gitignored";
-import { registerRemoveEmptyLinesCommand } from "./remove-empty-lines";
+import { registerRemoveEmptyLinesCommands } from "./remove-empty-lines";
 import { registerStripTrailingWhitespaceCommand } from "./strip-trailing-whitespace";
 import { registerToggleInlayHintsCommand } from "./toggle-inlay-hints";
 
@@ -21,7 +21,7 @@ export function activate(context: vscode.ExtensionContext) {
 		registerDiffWithStagingCommand(),
 		registerCopyCurrentBranchNameCommand(),
 		registerStripTrailingWhitespaceCommand(),
-		registerRemoveEmptyLinesCommand(),
+		registerRemoveEmptyLinesCommands(),
 		registerToggleInlayHintsCommand(),
 	);
 }

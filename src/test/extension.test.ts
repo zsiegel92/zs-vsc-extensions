@@ -196,4 +196,22 @@ suite("remove empty lines", () => {
 			"first\r\nsecond\r\n",
 		);
 	});
+
+	test("registers remove, strip, and trim command aliases", async () => {
+		const extension = vscode.extensions.getExtension("zsiegel.zs-vsc-exts");
+		assert.ok(extension);
+		await extension.activate();
+
+		const registeredCommands = await vscode.commands.getCommands(true);
+		for (const commandId of [
+			"extension.removeEmptyLines",
+			"extension.stripEmptyLines",
+			"extension.trimEmptyLines",
+		]) {
+			assert.ok(
+				registeredCommands.includes(commandId),
+				`${commandId} is registered`,
+			);
+		}
+	});
 });
