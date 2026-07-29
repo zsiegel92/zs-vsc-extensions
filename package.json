@@ -51,6 +51,18 @@
 				"title": "Trim Empty Lines (from Selection or File)"
 			},
 			{
+				"command": "extension.removeEmptyLinesFromClipboard",
+				"title": "Remove Empty Lines from Clipboard Content"
+			},
+			{
+				"command": "extension.stripEmptyLinesFromClipboard",
+				"title": "Strip Empty Lines from Clipboard Content"
+			},
+			{
+				"command": "extension.trimEmptyLinesFromClipboard",
+				"title": "Trim Empty Lines from Clipboard Content"
+			},
+			{
 				"command": "extension.toggleInlayHintsPressedMode",
 				"title": "Toggle Inlay Hints Pressed Mode"
 			}

@@ -6,6 +6,12 @@ const removeEmptyLinesCommandIds = [
 	"extension.trimEmptyLines",
 ];
 
+const removeEmptyLinesFromClipboardCommandIds = [
+	"extension.removeEmptyLinesFromClipboard",
+	"extension.stripEmptyLinesFromClipboard",
+	"extension.trimEmptyLinesFromClipboard",
+];
+
 export function removeEmptyLines(text: string): string {
 	const lineBreak = text.includes("\r\n") ? "\r\n" : "\n";
 	const hasFinalLineBreak = text.endsWith(lineBreak);
@@ -68,6 +74,29 @@ async function removeEmptyLinesFromActiveEditor(): Promise<void> {
 	vscode.window.showInformationMessage("Removed empty lines.");
 }
 
+async function removeEmptyLinesFromClipboard(): Promise<void> {
+	try {
+		const clipboardText = await vscode.env.clipboard.readText();
+		const updatedClipboardText = removeEmptyLines(clipboardText);
+
+		if (clipboardText === updatedClipboardText) {
+			vscode.window.showInformationMessage(
+				"No empty lines found in clipboard content.",
+			);
+			return;
+		}
+
+		await vscode.env.clipboard.writeText(updatedClipboardText);
+		vscode.window.showInformationMessage(
+			"Removed empty lines from clipboard content.",
+		);
+	} catch {
+		vscode.window.showErrorMessage(
+			"Failed to remove empty lines from clipboard content.",
+		);
+	}
+}
+
 export function registerRemoveEmptyLinesCommands(): vscode.Disposable {
 	return vscode.Disposable.from(
 		...removeEmptyLinesCommandIds.map((commandId) =>
@@ -75,6 +104,9 @@ export function registerRemoveEmptyLinesCommands(): vscode.Disposable {
 				commandId,
 				removeEmptyLinesFromActiveEditor,
 			),
+		),
+		...removeEmptyLinesFromClipboardCommandIds.map((commandId) =>
+			vscode.commands.registerCommand(commandId, removeEmptyLinesFromClipboard),
 		),
 	);
 }

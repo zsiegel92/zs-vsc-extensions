@@ -197,7 +197,7 @@ suite("remove empty lines", () => {
 		);
 	});
 
-	test("registers remove, strip, and trim command aliases", async () => {
+	test("registers editor and clipboard command aliases", async () => {
 		const extension = vscode.extensions.getExtension("zsiegel.zs-vsc-exts");
 		assert.ok(extension);
 		await extension.activate();
@@ -207,11 +207,32 @@ suite("remove empty lines", () => {
 			"extension.removeEmptyLines",
 			"extension.stripEmptyLines",
 			"extension.trimEmptyLines",
+			"extension.removeEmptyLinesFromClipboard",
+			"extension.stripEmptyLinesFromClipboard",
+			"extension.trimEmptyLinesFromClipboard",
 		]) {
 			assert.ok(
 				registeredCommands.includes(commandId),
 				`${commandId} is registered`,
 			);
+		}
+	});
+
+	test("removes empty lines from clipboard content", async () => {
+		const originalClipboardText = await vscode.env.clipboard.readText();
+
+		try {
+			await vscode.env.clipboard.writeText("first\n\n \t\nsecond\n");
+			await vscode.commands.executeCommand(
+				"extension.removeEmptyLinesFromClipboard",
+			);
+
+			assert.strictEqual(
+				await vscode.env.clipboard.readText(),
+				"first\nsecond\n",
+			);
+		} finally {
+			await vscode.env.clipboard.writeText(originalClipboardText);
 		}
 	});
 });
