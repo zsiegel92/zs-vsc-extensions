@@ -49,6 +49,10 @@ Remove blank and whitespace-only lines from the selected text. If there is no se
 
 The command is also available in the Command Palette as `Strip Empty Lines (from Selection or File)` and `Trim Empty Lines (from Selection or File)`.
 
+### Paste as Markdown Block
+
+Paste the clipboard content into the active editor inside a four-backtick `md` fence, removing blank and whitespace-only lines from the content first.
+
 ## Keyboard Shortcuts
 
 These commands can be bound to keyboard shortcuts. Open your keybindings.json (`Cmd+K Cmd+S` → click the file icon in the top right) and add:

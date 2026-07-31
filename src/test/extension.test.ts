@@ -8,6 +8,7 @@ import {
 	type RepositoryContext,
 	selectRepositoryForWindow,
 } from "../git-repository";
+import { formatAsMarkdownBlock } from "../paste-as-markdown-block";
 import { removeEmptyLines } from "../remove-empty-lines";
 import { getNextInlayHintsPressedMode } from "../toggle-inlay-hints";
 
@@ -230,6 +231,59 @@ suite("remove empty lines", () => {
 			assert.strictEqual(
 				await vscode.env.clipboard.readText(),
 				"first\nsecond\n",
+			);
+		} finally {
+			await vscode.env.clipboard.writeText(originalClipboardText);
+		}
+	});
+});
+
+suite("paste as markdown block", () => {
+	test("wraps clipboard content in four-backtick Markdown fencing", () => {
+		assert.strictEqual(
+			formatAsMarkdownBlock("first\n\n \t\nsecond\n"),
+			"````md\nfirst\nsecond\n````",
+		);
+	});
+
+	test("adds a newline before the closing fence when needed", () => {
+		assert.strictEqual(
+			formatAsMarkdownBlock("content"),
+			"````md\ncontent\n````",
+		);
+	});
+
+	test("registers the command", async () => {
+		const extension = vscode.extensions.getExtension("zsiegel.zs-vsc-exts");
+		assert.ok(extension);
+		await extension.activate();
+
+		const registeredCommands = await vscode.commands.getCommands(true);
+		assert.ok(
+			registeredCommands.includes("extension.pasteAsMarkdownBlock"),
+			"extension.pasteAsMarkdownBlock is registered",
+		);
+	});
+
+	test("pastes the Markdown block into the active selection", async () => {
+		const extension = vscode.extensions.getExtension("zsiegel.zs-vsc-exts");
+		assert.ok(extension);
+		await extension.activate();
+
+		const originalClipboardText = await vscode.env.clipboard.readText();
+		const document = await vscode.workspace.openTextDocument({
+			content: "before selected after",
+		});
+		const editor = await vscode.window.showTextDocument(document);
+		editor.selection = new vscode.Selection(0, 7, 0, 15);
+
+		try {
+			await vscode.env.clipboard.writeText("first\n\nsecond");
+			await vscode.commands.executeCommand("extension.pasteAsMarkdownBlock");
+
+			assert.strictEqual(
+				document.getText(),
+				"before ````md\nfirst\nsecond\n```` after",
 			);
 		} finally {
 			await vscode.env.clipboard.writeText(originalClipboardText);

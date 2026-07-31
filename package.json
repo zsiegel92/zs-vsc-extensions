@@ -63,6 +63,10 @@
 				"title": "Trim Empty Lines from Clipboard Content"
 			},
 			{
+				"command": "extension.pasteAsMarkdownBlock",
+				"title": "Paste as Markdown Block"
+			},
+			{
 				"command": "extension.toggleInlayHintsPressedMode",
 				"title": "Toggle Inlay Hints Pressed Mode"
 			}

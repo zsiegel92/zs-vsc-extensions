@@ -7,6 +7,7 @@ import {
 } from "./diff-with-branch";
 import { registerDiffWithGraphiteParentCommand } from "./diff-with-graphite-parent";
 import { registerMoveToGitignoredCommand } from "./move-to-gitignored";
+import { registerPasteAsMarkdownBlockCommand } from "./paste-as-markdown-block";
 import { registerRemoveEmptyLinesCommands } from "./remove-empty-lines";
 import { registerStripTrailingWhitespaceCommand } from "./strip-trailing-whitespace";
 import { registerToggleInlayHintsCommand } from "./toggle-inlay-hints";
@@ -22,6 +23,7 @@ export function activate(context: vscode.ExtensionContext) {
 		registerCopyCurrentBranchNameCommand(),
 		registerStripTrailingWhitespaceCommand(),
 		registerRemoveEmptyLinesCommands(),
+		registerPasteAsMarkdownBlockCommand(),
 		registerToggleInlayHintsCommand(),
 	);
 }
