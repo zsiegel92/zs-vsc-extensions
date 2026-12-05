@@ -53,6 +53,22 @@ The command is also available in the Command Palette as `Strip Empty Lines (from
 
 Paste the clipboard content into the active editor inside a four-backtick `md` fence, removing blank and whitespace-only lines from the content first.
 
+### Terminal: Toggle Panel Zoom
+
+Maximize the terminal panel or restore it to its previous size. For a top or bottom panel, VS Code requires center panel alignment.
+
+To share an existing editor zoom chord, append this entry after the editor binding in your user `keybindings.json`.
+
+```json
+{
+  "key": "cmd+k cmd+z",
+  "command": "extension.toggleTerminalPanelZoom",
+  "when": "terminalFocus && panelFocus && !terminalEditorFocus"
+}
+```
+
+Split terminal sizes can be adjusted with their dividers. Double-click a divider between split terminals to equalize the active terminal group's panes.
+
 ## Keyboard Shortcuts
 
 These commands can be bound to keyboard shortcuts. Open your keybindings.json (`Cmd+K Cmd+S` → click the file icon in the top right) and add:

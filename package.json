@@ -69,8 +69,21 @@
 			{
 				"command": "extension.toggleInlayHintsPressedMode",
 				"title": "Toggle Inlay Hints Pressed Mode"
+			},
+			{
+				"command": "extension.toggleTerminalPanelZoom",
+				"title": "Toggle Panel Zoom",
+				"category": "Terminal"
 			}
 		],
+		"menus": {
+			"commandPalette": [
+				{
+					"command": "extension.toggleTerminalPanelZoom",
+					"when": "panelFocus && terminalIsOpen && !terminalEditorFocus"
+				}
+			]
+		},
 		"keybindings": [
 			{
 				"command": "extension.copyCurrentBranchName",

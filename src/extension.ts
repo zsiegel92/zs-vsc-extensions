@@ -1,4 +1,4 @@
-import type * as vscode from "vscode";
+import * as vscode from "vscode";
 
 import { registerCopyCurrentBranchNameCommand } from "./copy-current-branch-name";
 import {
@@ -25,6 +25,9 @@ export function activate(context: vscode.ExtensionContext) {
 		registerRemoveEmptyLinesCommands(),
 		registerPasteAsMarkdownBlockCommand(),
 		registerToggleInlayHintsCommand(),
+		vscode.commands.registerCommand("extension.toggleTerminalPanelZoom", () =>
+			vscode.commands.executeCommand("workbench.action.toggleMaximizedPanel"),
+		),
 	);
 }
 
