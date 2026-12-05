@@ -1,4 +1,4 @@
-import * as vscode from "vscode";
+import type * as vscode from "vscode";
 
 import { registerCopyCurrentBranchNameCommand } from "./copy-current-branch-name";
 import {
@@ -11,6 +11,7 @@ import { registerPasteAsMarkdownBlockCommand } from "./paste-as-markdown-block";
 import { registerRemoveEmptyLinesCommands } from "./remove-empty-lines";
 import { registerStripTrailingWhitespaceCommand } from "./strip-trailing-whitespace";
 import { registerToggleInlayHintsCommand } from "./toggle-inlay-hints";
+import { registerToggleTerminalPanelZoomCommand } from "./toggle-terminal-panel-zoom";
 
 export function activate(context: vscode.ExtensionContext) {
 	console.log('Extension "zs-vsc-exts" is now active');
@@ -25,9 +26,7 @@ export function activate(context: vscode.ExtensionContext) {
 		registerRemoveEmptyLinesCommands(),
 		registerPasteAsMarkdownBlockCommand(),
 		registerToggleInlayHintsCommand(),
-		vscode.commands.registerCommand("extension.toggleTerminalPanelZoom", () =>
-			vscode.commands.executeCommand("workbench.action.toggleMaximizedPanel"),
-		),
+		registerToggleTerminalPanelZoomCommand(),
 	);
 }
 

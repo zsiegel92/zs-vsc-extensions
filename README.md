@@ -55,19 +55,31 @@ Paste the clipboard content into the active editor inside a four-backtick `md` f
 
 ### Terminal: Toggle Panel Zoom
 
-Maximize the terminal panel or restore it to its previous size. For a top or bottom panel, VS Code requires center panel alignment.
+Maximize the terminal panel or restore it to its previous size. The shortcut below also widens the focused split into its neighbor when maximizing a bottom or top panel. VS Code requires center panel alignment for those positions.
 
-To share an existing editor zoom chord, append this entry after the editor binding in your user `keybindings.json`.
+To share an existing editor zoom chord, put these entries after the editor binding in your user `keybindings.json`, in the order shown.
 
 ```json
 {
   "key": "cmd+k cmd+z",
   "command": "extension.toggleTerminalPanelZoom",
   "when": "terminalFocus && panelFocus && !terminalEditorFocus"
+},
+{
+  "key": "cmd+k cmd+z",
+  "command": "extension.toggleTerminalPanelZoom",
+  "when": "terminalFocus && panelFocus && !terminalEditorFocus && !panelMaximized && terminalSplitPaneActive && panelPosition =~ /^(bottom|top)$/ && panelAlignment == center",
+  "args": { "widenSplit": true }
+},
+{
+  "key": "cmd+k cmd+z",
+  "command": "extension.toggleTerminalPanelZoom",
+  "when": "terminalFocus && panelFocus && !terminalEditorFocus && panelMaximized && terminalSplitPaneActive && panelPosition =~ /^(bottom|top)$/ && panelAlignment == center",
+  "args": { "equalizeSplits": true }
 }
 ```
 
-Split terminal sizes can be adjusted with their dividers. Double-click a divider between split terminals to equalize the active terminal group's panes.
+On restore, the shortcut balances the splits in the active tab to within the granularity of VS Code’s resize commands. Double-click a split divider for pixel-exact equal widths.
 
 ## Keyboard Shortcuts
 

@@ -1,0 +1,198 @@
+import { setTimeout } from "node:timers/promises";
+import * as vscode from "vscode";
+
+const resizeRight = "workbench.action.terminal.resizePaneRight";
+const resizeLeft = "workbench.action.terminal.resizePaneLeft";
+const focusNext = "workbench.action.terminal.focusNextPane";
+const resizeStep = 4;
+
+function columns(terminal: vscode.Terminal): number | undefined {
+	// The terminal object exposes this getter at runtime, outside the stable typings.
+	return (
+		terminal as vscode.Terminal & { dimensions?: vscode.TerminalDimensions }
+	).dimensions?.columns;
+}
+
+async function growDirection(terminal: vscode.Terminal) {
+	const before = columns(terminal);
+	if (before === undefined || vscode.window.activeTerminal !== terminal) {
+		return;
+	}
+
+	// Right grows non-last panes and shrinks the last pane. At a size limit,
+	// the first probe can be a no-op, so try the other direction as well.
+	for (const [probe, opposite] of [
+		[resizeRight, resizeLeft],
+		[resizeLeft, resizeRight],
+	]) {
+		await vscode.commands.executeCommand(probe);
+		await setTimeout(150);
+		const after = columns(terminal);
+		if (after === undefined || vscode.window.activeTerminal !== terminal) {
+			return;
+		}
+		if (after !== before) {
+			return after > before ? probe : opposite;
+		}
+	}
+}
+
+async function resize(
+	terminal: vscode.Terminal,
+	command: string,
+	steps: number,
+) {
+	if (steps > 0 && vscode.window.activeTerminal === terminal) {
+		// Dispatch the whole series in the workbench so it can paint the final layout.
+		await vscode.commands.executeCommand("runCommands", {
+			commands: Array.from({ length: steps }, () => command),
+		});
+	}
+}
+
+async function focus(terminal: vscode.Terminal) {
+	if (vscode.window.activeTerminal !== terminal) {
+		terminal.show();
+		for (let attempt = 0; attempt < 10; attempt++) {
+			await setTimeout(10);
+			if (vscode.window.activeTerminal === terminal) {
+				break;
+			}
+		}
+	}
+}
+
+async function readPaneCycle(original: vscode.Terminal) {
+	const panes = [original];
+	for (let i = 0; i < vscode.window.terminals.length; i++) {
+		await vscode.commands.executeCommand(focusNext);
+		const next = vscode.window.activeTerminal;
+		if (!next || panes.includes(next)) {
+			break;
+		}
+		panes.push(next);
+	}
+	return panes;
+}
+
+function samePaneCycle(cycle: vscode.Terminal[], ordered: vscode.Terminal[]) {
+	const offset = ordered.indexOf(cycle[0]);
+	return (
+		offset >= 0 &&
+		cycle.length === ordered.length &&
+		cycle.every(
+			(pane, index) => pane === ordered[(offset + index) % ordered.length],
+		)
+	);
+}
+
+function orderPanes(panes: vscode.Terminal[], last: vscode.Terminal) {
+	const boundary = panes.indexOf(last) + 1;
+	return [...panes.slice(boundary), ...panes.slice(0, boundary)];
+}
+
+async function equalize(
+	original: vscode.Terminal,
+	panes: vscode.Terminal[],
+	knownOrder: vscode.Terminal[] | undefined,
+) {
+	try {
+		let ordered = knownOrder;
+		if (!ordered && panes.length > 1) {
+			for (const pane of panes) {
+				await focus(pane);
+				if ((await growDirection(pane)) === resizeLeft) {
+					ordered = orderPanes(panes, pane);
+					break;
+				}
+			}
+		}
+		if (!ordered) {
+			return;
+		}
+
+		const widths = ordered.map(columns);
+		if (widths.some((width) => width === undefined)) {
+			return;
+		}
+		const total = widths.reduce<number>((sum, width) => sum + (width ?? 0), 0);
+		const target = total / ordered.length;
+		let excess = 0;
+		const transfers = widths.slice(0, -1).map((width) => {
+			excess += (width ?? 0) - target;
+			return Math.round(excess / resizeStep);
+		});
+
+		// Move surplus toward each end in order so intermediate panes
+		// receive width before they need to give it to the next pane.
+		for (const [index, steps] of transfers.entries()) {
+			if (steps > 0) {
+				await focus(ordered[index]);
+				await resize(ordered[index], resizeLeft, steps);
+			}
+		}
+		for (let index = transfers.length - 1; index >= 0; index--) {
+			if (transfers[index] < 0) {
+				await focus(ordered[index]);
+				await resize(ordered[index], resizeRight, -transfers[index]);
+			}
+		}
+		return ordered;
+	} finally {
+		if (vscode.window.terminals.includes(original)) {
+			original.show();
+		}
+	}
+}
+
+export function registerToggleTerminalPanelZoomCommand(): vscode.Disposable {
+	let running = false;
+	let knownOrder: vscode.Terminal[] | undefined;
+	return vscode.commands.registerCommand(
+		"extension.toggleTerminalPanelZoom",
+		async (options?: { widenSplit?: boolean; equalizeSplits?: boolean }) => {
+			if (running) {
+				return;
+			}
+			running = true;
+			try {
+				const terminal = vscode.window.activeTerminal;
+				await vscode.commands.executeCommand(
+					"workbench.action.toggleMaximizedPanel",
+				);
+				if (!terminal || (!options?.widenSplit && !options?.equalizeSplits)) {
+					return;
+				}
+				const panes = await readPaneCycle(terminal);
+				const order =
+					knownOrder && samePaneCycle(panes, knownOrder)
+						? knownOrder
+						: undefined;
+				if (options.widenSplit) {
+					await focus(terminal);
+					const direction = order
+						? order.at(-1) === terminal
+							? resizeLeft
+							: resizeRight
+						: await growDirection(terminal);
+					if (direction) {
+						const rightmost =
+							direction === resizeLeft
+								? terminal
+								: panes.length === 2
+									? panes[1]
+									: undefined;
+						if (rightmost) {
+							knownOrder = orderPanes(panes, rightmost);
+						}
+						await resize(terminal, direction, 128);
+					}
+				} else {
+					knownOrder = await equalize(terminal, panes, order);
+				}
+			} finally {
+				running = false;
+			}
+		},
+	);
+}
