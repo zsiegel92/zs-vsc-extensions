@@ -74,6 +74,11 @@
 				"command": "extension.toggleTerminalPanelZoom",
 				"title": "Toggle Panel Zoom",
 				"category": "Terminal"
+			},
+			{
+				"command": "extension.widenTerminalPane",
+				"title": "Widen Focused Split",
+				"category": "Terminal"
 			}
 		],
 		"menus": {
@@ -81,6 +86,10 @@
 				{
 					"command": "extension.toggleTerminalPanelZoom",
 					"when": "panelFocus && terminalIsOpen && !terminalEditorFocus"
+				},
+				{
+					"command": "extension.widenTerminalPane",
+					"when": "terminalFocus && panelFocus && !terminalEditorFocus && terminalSplitPaneActive && panelPosition =~ /^(bottom|top)$/"
 				}
 			]
 		},
@@ -93,6 +102,32 @@
 			{
 				"command": "extension.toggleInlayHintsPressedMode",
 				"key": "ctrl+h"
+			},
+			{
+				"command": "extension.toggleTerminalPanelZoom",
+				"key": "cmd+k cmd+z",
+				"when": "terminalFocus && panelFocus && !terminalEditorFocus"
+			},
+			{
+				"command": "extension.toggleTerminalPanelZoom",
+				"key": "cmd+k cmd+z",
+				"when": "terminalFocus && panelFocus && !terminalEditorFocus && terminalSplitPaneActive && panelPosition =~ /^(bottom|top)$/ && panelAlignment == center && !panelMaximized",
+				"args": {
+					"widenSplit": true
+				}
+			},
+			{
+				"command": "extension.toggleTerminalPanelZoom",
+				"key": "cmd+k cmd+z",
+				"when": "terminalFocus && panelFocus && !terminalEditorFocus && terminalSplitPaneActive && panelPosition =~ /^(bottom|top)$/ && panelAlignment == center && panelMaximized",
+				"args": {
+					"equalizeSplits": true
+				}
+			},
+			{
+				"command": "extension.widenTerminalPane",
+				"key": "cmd+k z",
+				"when": "terminalFocus && panelFocus && !terminalEditorFocus && terminalSplitPaneActive && panelPosition =~ /^(bottom|top)$/"
 			}
 		]
 	},

@@ -55,31 +55,13 @@ Paste the clipboard content into the active editor inside a four-backtick `md` f
 
 ### Terminal: Toggle Panel Zoom
 
-Maximize the terminal panel or restore it to its previous size. The shortcut below also widens the focused split into its neighbor when maximizing a bottom or top panel. VS Code requires center panel alignment for those positions.
+Press `Cmd+K Cmd+Z` from a focused terminal in the panel to maximize or restore it. In a center-aligned top or bottom panel, maximizing also widens the focused split, and restoring balances the splits in the current tab to within the granularity of VS Code’s resize commands.
 
-To share an existing editor zoom chord, put these entries after the editor binding in your user `keybindings.json`, in the order shown.
+### Terminal: Widen Focused Split
 
-```json
-{
-  "key": "cmd+k cmd+z",
-  "command": "extension.toggleTerminalPanelZoom",
-  "when": "terminalFocus && panelFocus && !terminalEditorFocus"
-},
-{
-  "key": "cmd+k cmd+z",
-  "command": "extension.toggleTerminalPanelZoom",
-  "when": "terminalFocus && panelFocus && !terminalEditorFocus && !panelMaximized && terminalSplitPaneActive && panelPosition =~ /^(bottom|top)$/ && panelAlignment == center",
-  "args": { "widenSplit": true }
-},
-{
-  "key": "cmd+k cmd+z",
-  "command": "extension.toggleTerminalPanelZoom",
-  "when": "terminalFocus && panelFocus && !terminalEditorFocus && panelMaximized && terminalSplitPaneActive && panelPosition =~ /^(bottom|top)$/ && panelAlignment == center",
-  "args": { "equalizeSplits": true }
-}
-```
+Press `Cmd+K Z` from a focused split in a top or bottom terminal panel to widen it into its neighbor. This works with the panel at any size.
 
-On restore, the shortcut balances the splits in the active tab to within the granularity of VS Code’s resize commands. Double-click a split divider for pixel-exact equal widths.
+Both shortcuts are provided by the extension. If you previously added terminal zoom entries to your user `keybindings.json`, remove them to use the defaults. To keep a user-level editor zoom binding on `Cmd+K Cmd+Z`, give it the condition `!terminalFocus`.
 
 ## Keyboard Shortcuts
 

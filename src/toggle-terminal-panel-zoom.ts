@@ -148,51 +148,69 @@ async function equalize(
 export function registerToggleTerminalPanelZoomCommand(): vscode.Disposable {
 	let running = false;
 	let knownOrder: vscode.Terminal[] | undefined;
-	return vscode.commands.registerCommand(
-		"extension.toggleTerminalPanelZoom",
-		async (options?: { widenSplit?: boolean; equalizeSplits?: boolean }) => {
-			if (running) {
-				return;
-			}
-			running = true;
-			try {
-				const terminal = vscode.window.activeTerminal;
+	async function run(togglePanel: boolean, splitAction?: "widen" | "equalize") {
+		if (running) {
+			return;
+		}
+		running = true;
+		try {
+			const terminal = vscode.window.activeTerminal;
+			if (togglePanel) {
 				await vscode.commands.executeCommand(
 					"workbench.action.toggleMaximizedPanel",
 				);
-				if (!terminal || (!options?.widenSplit && !options?.equalizeSplits)) {
-					return;
-				}
-				const panes = await readPaneCycle(terminal);
-				const order =
-					knownOrder && samePaneCycle(panes, knownOrder)
-						? knownOrder
-						: undefined;
-				if (options.widenSplit) {
-					await focus(terminal);
-					const direction = order
-						? order.at(-1) === terminal
-							? resizeLeft
-							: resizeRight
-						: await growDirection(terminal);
-					if (direction) {
-						const rightmost =
-							direction === resizeLeft
-								? terminal
-								: panes.length === 2
-									? panes[1]
-									: undefined;
-						if (rightmost) {
-							knownOrder = orderPanes(panes, rightmost);
-						}
-						await resize(terminal, direction, 128);
-					}
-				} else {
-					knownOrder = await equalize(terminal, panes, order);
-				}
-			} finally {
-				running = false;
 			}
-		},
+			if (!terminal || !splitAction) {
+				return;
+			}
+			const panes = await readPaneCycle(terminal);
+			if (panes.length < 2) {
+				return;
+			}
+			const order =
+				knownOrder && samePaneCycle(panes, knownOrder) ? knownOrder : undefined;
+			if (splitAction === "widen") {
+				await focus(terminal);
+				const direction = order
+					? order.at(-1) === terminal
+						? resizeLeft
+						: resizeRight
+					: await growDirection(terminal);
+				if (direction) {
+					const rightmost =
+						direction === resizeLeft
+							? terminal
+							: panes.length === 2
+								? panes[1]
+								: undefined;
+					if (rightmost) {
+						knownOrder = orderPanes(panes, rightmost);
+					}
+					await resize(terminal, direction, 128);
+				}
+			} else {
+				knownOrder = await equalize(terminal, panes, order);
+			}
+		} finally {
+			running = false;
+		}
+	}
+
+	return vscode.Disposable.from(
+		vscode.commands.registerCommand(
+			"extension.toggleTerminalPanelZoom",
+			(options?: { widenSplit?: boolean; equalizeSplits?: boolean }) =>
+				run(
+					true,
+					options?.widenSplit
+						? "widen"
+						: options?.equalizeSplits
+							? "equalize"
+							: undefined,
+				),
+		),
+		vscode.commands.registerCommand("extension.widenTerminalPane", () =>
+			run(false, "widen"),
+		),
 	);
 }
