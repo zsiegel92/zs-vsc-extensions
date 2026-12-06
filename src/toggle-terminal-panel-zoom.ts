@@ -102,56 +102,60 @@ function orderPanes(panes: vscode.Terminal[], last: vscode.Terminal) {
 	return [...panes.slice(boundary), ...panes.slice(0, boundary)];
 }
 
-async function equalize(
-	original: vscode.Terminal,
+async function resolvePaneOrder(
 	panes: vscode.Terminal[],
 	knownOrder: vscode.Terminal[] | undefined,
 ) {
-	try {
-		let ordered = knownOrder;
-		if (!ordered && panes.length > 1) {
-			for (const pane of panes) {
-				await focus(pane);
-				if ((await growDirection(pane)) === resizeLeft) {
-					ordered = orderPanes(panes, pane);
-					break;
-				}
-			}
+	if (knownOrder && samePaneCycle(panes, knownOrder)) {
+		return knownOrder;
+	}
+	for (const pane of panes) {
+		await focus(pane);
+		if ((await growDirection(pane)) === resizeLeft) {
+			return orderPanes(panes, pane);
 		}
-		if (!ordered) {
-			return;
-		}
+	}
+}
 
-		const widths = ordered.map(columns);
-		if (widths.some((width) => width === undefined)) {
-			return;
-		}
-		const total = widths.reduce<number>((sum, width) => sum + (width ?? 0), 0);
-		const target = total / ordered.length;
-		let excess = 0;
-		const transfers = widths.slice(0, -1).map((width) => {
-			excess += (width ?? 0) - target;
-			return Math.round(excess / resizeStep);
-		});
+async function widenAll(original: vscode.Terminal, ordered: vscode.Terminal[]) {
+	const target = ordered.indexOf(original);
+	// Push space in from each edge so an intermediate pane passes along
+	// the width it has collected before it shrinks to its minimum.
+	for (let index = 0; index < target; index++) {
+		await focus(ordered[index]);
+		await resize(ordered[index], resizeLeft, 128);
+	}
+	for (let index = ordered.length - 2; index >= target; index--) {
+		await focus(ordered[index]);
+		await resize(ordered[index], resizeRight, 128);
+	}
+}
 
-		// Move surplus toward each end in order so intermediate panes
-		// receive width before they need to give it to the next pane.
-		for (const [index, steps] of transfers.entries()) {
-			if (steps > 0) {
-				await focus(ordered[index]);
-				await resize(ordered[index], resizeLeft, steps);
-			}
+async function equalize(ordered: vscode.Terminal[]) {
+	const widths = ordered.map(columns);
+	if (widths.some((width) => width === undefined)) {
+		return;
+	}
+	const total = widths.reduce<number>((sum, width) => sum + (width ?? 0), 0);
+	const target = total / ordered.length;
+	let excess = 0;
+	const transfers = widths.slice(0, -1).map((width) => {
+		excess += (width ?? 0) - target;
+		return Math.round(excess / resizeStep);
+	});
+
+	// Move surplus toward each end in order so intermediate panes
+	// receive width before they need to give it to the next pane.
+	for (const [index, steps] of transfers.entries()) {
+		if (steps > 0) {
+			await focus(ordered[index]);
+			await resize(ordered[index], resizeLeft, steps);
 		}
-		for (let index = transfers.length - 1; index >= 0; index--) {
-			if (transfers[index] < 0) {
-				await focus(ordered[index]);
-				await resize(ordered[index], resizeRight, -transfers[index]);
-			}
-		}
-		return ordered;
-	} finally {
-		if (vscode.window.terminals.includes(original)) {
-			original.show();
+	}
+	for (let index = transfers.length - 1; index >= 0; index--) {
+		if (transfers[index] < 0) {
+			await focus(ordered[index]);
+			await resize(ordered[index], resizeRight, -transfers[index]);
 		}
 	}
 }
@@ -174,23 +178,33 @@ export function registerToggleTerminalPanelZoomCommand(): vscode.Disposable {
 			if (!terminal || !splitAction) {
 				return;
 			}
-			if (splitAction === "widen") {
-				// Keep the originally focused pane active and verify that the
-				// direction grows it before issuing the full resize batch.
-				const direction = await growDirection(terminal, true);
-				if (direction) {
-					await resize(terminal, direction, 128);
+			try {
+				const panes = await readPaneCycle(terminal);
+				if (panes.length < 2) {
+					return;
 				}
-				return;
-			}
+				if (splitAction === "widen" && panes.length === 2) {
+					await focus(terminal);
+					const direction = await growDirection(terminal, true);
+					if (direction) {
+						await resize(terminal, direction, 128);
+					}
+					return;
+				}
 
-			const panes = await readPaneCycle(terminal);
-			if (panes.length < 2) {
-				return;
+				knownOrder = await resolvePaneOrder(panes, knownOrder);
+				if (knownOrder) {
+					if (splitAction === "widen") {
+						await widenAll(terminal, knownOrder);
+					} else {
+						await equalize(knownOrder);
+					}
+				}
+			} finally {
+				if (vscode.window.terminals.includes(terminal)) {
+					await focus(terminal);
+				}
 			}
-			const order =
-				knownOrder && samePaneCycle(panes, knownOrder) ? knownOrder : undefined;
-			knownOrder = await equalize(terminal, panes, order);
 		} finally {
 			running = false;
 		}

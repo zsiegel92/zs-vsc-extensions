@@ -59,7 +59,7 @@ Press `Cmd+K Z` from a focused terminal in the panel to maximize or restore it. 
 
 ### Terminal: Widen Focused Split
 
-Press `Cmd+K Cmd+Z` from a focused split in a top or bottom terminal panel to widen it into its neighbor. This works with the panel at any size.
+Press `Cmd+K Cmd+Z` from a focused split in a top or bottom terminal panel to give it the available width from the other splits in its tab. This works with the panel at any size.
 
 ### Terminal: Equalize Split Widths
 
