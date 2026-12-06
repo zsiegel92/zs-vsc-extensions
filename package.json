@@ -79,6 +79,11 @@
 				"command": "extension.widenTerminalPane",
 				"title": "Widen Focused Split",
 				"category": "Terminal"
+			},
+			{
+				"command": "extension.equalizeTerminalPanes",
+				"title": "Equalize Split Widths",
+				"category": "Terminal"
 			}
 		],
 		"menus": {
@@ -89,6 +94,10 @@
 				},
 				{
 					"command": "extension.widenTerminalPane",
+					"when": "terminalFocus && panelFocus && !terminalEditorFocus && terminalSplitPaneActive && panelPosition =~ /^(bottom|top)$/"
+				},
+				{
+					"command": "extension.equalizeTerminalPanes",
 					"when": "terminalFocus && panelFocus && !terminalEditorFocus && terminalSplitPaneActive && panelPosition =~ /^(bottom|top)$/"
 				}
 			]
@@ -105,12 +114,12 @@
 			},
 			{
 				"command": "extension.toggleTerminalPanelZoom",
-				"key": "cmd+k cmd+z",
+				"key": "cmd+k z",
 				"when": "terminalFocus && panelFocus && !terminalEditorFocus"
 			},
 			{
 				"command": "extension.toggleTerminalPanelZoom",
-				"key": "cmd+k cmd+z",
+				"key": "cmd+k z",
 				"when": "terminalFocus && panelFocus && !terminalEditorFocus && terminalSplitPaneActive && panelPosition =~ /^(bottom|top)$/ && panelAlignment == center && !panelMaximized",
 				"args": {
 					"widenSplit": true
@@ -118,7 +127,7 @@
 			},
 			{
 				"command": "extension.toggleTerminalPanelZoom",
-				"key": "cmd+k cmd+z",
+				"key": "cmd+k z",
 				"when": "terminalFocus && panelFocus && !terminalEditorFocus && terminalSplitPaneActive && panelPosition =~ /^(bottom|top)$/ && panelAlignment == center && panelMaximized",
 				"args": {
 					"equalizeSplits": true
@@ -126,7 +135,12 @@
 			},
 			{
 				"command": "extension.widenTerminalPane",
-				"key": "cmd+k z",
+				"key": "cmd+k cmd+z",
+				"when": "terminalFocus && panelFocus && !terminalEditorFocus && terminalSplitPaneActive && panelPosition =~ /^(bottom|top)$/"
+			},
+			{
+				"command": "extension.equalizeTerminalPanes",
+				"key": "cmd+k cmd+shift+z",
 				"when": "terminalFocus && panelFocus && !terminalEditorFocus && terminalSplitPaneActive && panelPosition =~ /^(bottom|top)$/"
 			}
 		]

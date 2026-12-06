@@ -55,13 +55,17 @@ Paste the clipboard content into the active editor inside a four-backtick `md` f
 
 ### Terminal: Toggle Panel Zoom
 
-Press `Cmd+K Cmd+Z` from a focused terminal in the panel to maximize or restore it. In a center-aligned top or bottom panel, maximizing also widens the focused split, and restoring balances the splits in the current tab to within the granularity of VS Code’s resize commands.
+Press `Cmd+K Z` from a focused terminal in the panel to maximize or restore it. In a center-aligned top or bottom panel, maximizing also widens the focused split, and restoring balances the splits in the current tab to within the granularity of VS Code’s resize commands.
 
 ### Terminal: Widen Focused Split
 
-Press `Cmd+K Z` from a focused split in a top or bottom terminal panel to widen it into its neighbor. This works with the panel at any size.
+Press `Cmd+K Cmd+Z` from a focused split in a top or bottom terminal panel to widen it into its neighbor. This works with the panel at any size.
 
-Both shortcuts are provided by the extension. If you previously added terminal zoom entries to your user `keybindings.json`, remove them to use the defaults. To keep a user-level editor zoom binding on `Cmd+K Cmd+Z`, give it the condition `!terminalFocus`.
+### Terminal: Equalize Split Widths
+
+Press `Cmd+K Cmd+Shift+Z` from a focused split in a top or bottom terminal panel to balance all splits in the current tab at the current panel size.
+
+These shortcuts are provided by the extension. If you previously added terminal zoom entries to your user `keybindings.json`, remove them to use the defaults. To keep user-level editor zoom and reset bindings, give each the condition `!terminalFocus`.
 
 ## Keyboard Shortcuts
 

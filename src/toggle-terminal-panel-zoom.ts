@@ -13,26 +13,27 @@ function columns(terminal: vscode.Terminal): number | undefined {
 	).dimensions?.columns;
 }
 
-async function growDirection(terminal: vscode.Terminal) {
-	const before = columns(terminal);
-	if (before === undefined || vscode.window.activeTerminal !== terminal) {
-		return;
-	}
-
-	// Right grows non-last panes and shrinks the last pane. At a size limit,
-	// the first probe can be a no-op, so try the other direction as well.
+async function growDirection(terminal: vscode.Terminal, confirmGrowth = false) {
 	for (const [probe, opposite] of [
 		[resizeRight, resizeLeft],
 		[resizeLeft, resizeRight],
 	]) {
+		const before = columns(terminal);
+		if (before === undefined || vscode.window.activeTerminal !== terminal) {
+			return;
+		}
+
 		await vscode.commands.executeCommand(probe);
 		await setTimeout(150);
 		const after = columns(terminal);
 		if (after === undefined || vscode.window.activeTerminal !== terminal) {
 			return;
 		}
-		if (after !== before) {
-			return after > before ? probe : opposite;
+		if (after > before) {
+			return probe;
+		}
+		if (after < before && !confirmGrowth) {
+			return opposite;
 		}
 	}
 }
@@ -65,7 +66,17 @@ async function focus(terminal: vscode.Terminal) {
 async function readPaneCycle(original: vscode.Terminal) {
 	const panes = [original];
 	for (let i = 0; i < vscode.window.terminals.length; i++) {
+		const previous = vscode.window.activeTerminal;
 		await vscode.commands.executeCommand(focusNext);
+		// The workbench can finish the command before the extension host
+		// receives the active-terminal update.
+		for (
+			let attempt = 0;
+			attempt < 15 && vscode.window.activeTerminal === previous;
+			attempt++
+		) {
+			await setTimeout(10);
+		}
 		const next = vscode.window.activeTerminal;
 		if (!next || panes.includes(next)) {
 			break;
@@ -163,34 +174,23 @@ export function registerToggleTerminalPanelZoomCommand(): vscode.Disposable {
 			if (!terminal || !splitAction) {
 				return;
 			}
+			if (splitAction === "widen") {
+				// Keep the originally focused pane active and verify that the
+				// direction grows it before issuing the full resize batch.
+				const direction = await growDirection(terminal, true);
+				if (direction) {
+					await resize(terminal, direction, 128);
+				}
+				return;
+			}
+
 			const panes = await readPaneCycle(terminal);
 			if (panes.length < 2) {
 				return;
 			}
 			const order =
 				knownOrder && samePaneCycle(panes, knownOrder) ? knownOrder : undefined;
-			if (splitAction === "widen") {
-				await focus(terminal);
-				const direction = order
-					? order.at(-1) === terminal
-						? resizeLeft
-						: resizeRight
-					: await growDirection(terminal);
-				if (direction) {
-					const rightmost =
-						direction === resizeLeft
-							? terminal
-							: panes.length === 2
-								? panes[1]
-								: undefined;
-					if (rightmost) {
-						knownOrder = orderPanes(panes, rightmost);
-					}
-					await resize(terminal, direction, 128);
-				}
-			} else {
-				knownOrder = await equalize(terminal, panes, order);
-			}
+			knownOrder = await equalize(terminal, panes, order);
 		} finally {
 			running = false;
 		}
@@ -211,6 +211,9 @@ export function registerToggleTerminalPanelZoomCommand(): vscode.Disposable {
 		),
 		vscode.commands.registerCommand("extension.widenTerminalPane", () =>
 			run(false, "widen"),
+		),
+		vscode.commands.registerCommand("extension.equalizeTerminalPanes", () =>
+			run(false, "equalize"),
 		),
 	);
 }
